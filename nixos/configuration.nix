@@ -4,19 +4,16 @@
   config,
   pkgs,
   ...
-}:
-let
+}: let
   hibernateEnvironment = {
     HIBERNATE_SECONDS = "10";
     HIBERNATE_LOCK = "/var/run/autohibernate.lock";
   };
-in
-{
+in {
   imports = [
     # If you want to use modules from other flakes (such as nixos-hardware):
     # inputs.hardware.nixosModules.common-cpu-amd
     # inputs.hardware.nixosModules.common-ssd
-    inputs.musnix.nixosModules.musnix
     # inputs.lix-module.nixosModules.default
     # You can also split up your configuration and import pieces of it here:
     # ./users.nix
@@ -42,7 +39,7 @@ in
 
     config = {
       allowUnfree = true;
-      permittedInsecurePackages = [ "electron-25.9.0" ];
+      permittedInsecurePackages = ["electron-25.9.0"];
     };
   };
 
@@ -77,16 +74,17 @@ in
 
     distributedBuilds = true;
     buildMachines = [
-      { hostName = "eu.nixbuild.net";
-	system = "x86_64-linux";
-	maxJobs = 100;
-	supportedFeatures = [
-	  "benchmark"
-	  "big-parallel"
-	  "ca-derivations"
-	  "kvm"
-	  "nixos-test"
-	];
+      {
+        hostName = "eu.nixbuild.net";
+        system = "x86_64-linux";
+        maxJobs = 100;
+        supportedFeatures = [
+          "benchmark"
+          "big-parallel"
+          "ca-derivations"
+          "kvm"
+          "nixos-test"
+        ];
       }
     ];
     # buildMachines = [
@@ -102,7 +100,7 @@ in
 
   # Filesystem stuff [*_*]
   fileSystems = {
-    "/".options = [ "compress=zstd" ];
+    "/".options = ["compress=zstd"];
   };
 
   # We need git for nix-rebuild to work
@@ -110,7 +108,7 @@ in
 
   # Other root packages
   programs.zsh.enable = true;
-  environment.systemPackages = [ pkgs.pciutils ];
+  environment.systemPackages = [pkgs.pciutils];
 
   # Internationalization stuff (#) <--- maybe it is sitelen pona ma?
   time.timeZone = "America/Los_Angeles";
@@ -122,149 +120,148 @@ in
 
   services.kanata = {
     enable = true;
-  
+
     keyboards = {
       kanata = {
-       devices = [ "/dev/input/event0" ];
-       extraDefCfg = "process-unmapped-keys yes";
-  
-  	config = ''
-	(defsrc
-	    grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-	    tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
-	    caps a    s    d    f    g    h    j    k    l    ;    '    ret
-	    lsft z    x    c    v    b    n    m    ,    .    /    rsft
-	    lctl lmet lalt           spc            ralt rctrl
-  	)
+        devices = ["/dev/input/event0"];
+        extraDefCfg = "process-unmapped-keys yes";
 
-	(defalias mgc
-	    (switch
-		((key-history l 1)) t break
-		((and (key-history o 2) (key-history u 1))) r break ;; preserve our 3-roll
-		((key-history u 1)) i break
-		((key-history t 1)) l break
-		((key-history o 1)) a break
-		((key-history p 1)) h break
-		((key-history e 1)) e break
-		() rpt break
-	    )
-	)
+        config = ''
+          	(defsrc
+          	    grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          	    tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+          	    caps a    s    d    f    g    h    j    k    l    ;    '    ret
+          	    lsft z    x    c    v    b    n    m    ,    .    /    rsft
+          	    lctl lmet lalt           spc            ralt rctrl
+            	)
 
-	(defalias qu
-	    (switch
-		((key-history w 1)) q break
-		() (fork 
-		    (tap-dance 200 (
-			(fork (macro q u) (macro S-q (unshift u)) (lsft rsft)) 
-			q
-		    ))
-		    q
-		    (lctl lmet lalt ralt rctl)
-		)  break
-	    )
-	)
+          	(defalias mgc
+          	    (switch
+          		((key-history l 1)) t break
+          		((and (key-history o 2) (key-history u 1))) r break ;; preserve our 3-roll
+          		((key-history u 1)) i break
+          		((key-history t 1)) l break
+          		((key-history o 1)) a break
+          		((key-history p 1)) h break
+          		((key-history e 1)) e break
+          		() rpt break
+          	    )
+          	)
 
-  	(deflayer default
-	    grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-	    tab  j    o    u    @mgc @qu  f    d    l    b    g    [    ]    \
-	    bspc e    a    i    n    x    y    h    t    s    c    '    ret
-	    lsft /    .    ,    z    ;    k    p    m    v    w    rsft
-	    lctl lmet lalt           spc            r    rctrl 
-  	)
-	'';
+          	(defalias qu
+          	    (switch
+          		((key-history w 1)) q break
+          		() (fork 
+          		    (tap-dance 200 (
+          			(fork (macro q u) (macro S-q (unshift u)) (lsft rsft)) 
+          			q
+          		    ))
+          		    q
+          		    (lctl lmet lalt ralt rctl)
+          		)  break
+          	    )
+          	)
 
-	# # # # (defzippy-experimental
-	# # # #     ${builtins.toFile "zippy" ''
-	# # # # 	th	the
-	# # # # 	 a	a
-	# # # # 	 an	an
-	# # # #
-	# # # 	an	and
-	# # # 	as	as
-	# # # 	or	or
-	# # # 	bu	but
-	# # # 	 i	if
-	# # # 	so	so
-	# # # 	tn	then
-	# # # 	bc	because
-	# # #
-	# # 	to	to
-	# # 	of	of
-	# # 	in	in
-	# # 	 r	for
-	# # 	 w	with
-	# # 	on	on
-	# # 	at	at
-	# # 	rm	from
-	# # 	by	by
-	# # 	ab	about
-	# # 	up	up
-	# # 	io	into
-	# # 	ov	over
-	# # 	ar	after
-	# # 	wo	without
-	# # 	 i	I
-	# # 	me	me
-	# # 	 m	my
-	# # 	ou	you
-	# # 	ur	your
-	# # 	he	he
-	# # 	hi	him
-	# # 	his	his
-	# # 	sh	she
-	# # 	hr	her
-	# # 	it	it
-	# # 	ts	its
-	# # 	we	we
-	# # 	us	us
-	# # 	our	our
-	# # 	ty	they
-	# # 	tr	their
-	# # 	hm	them
-	# #     }
-	# #
-	#     smart-space full
-	#     smart-space-punctuation (? ! . , ; :)
-	#     output-character-mappings (
-	# 	;; This should work for US international.
-	# 	! S-1
-	# 	? S-/
-	# 	% S-5
-	# 	"(" S-9
-	# 	")" S-0
-	# 	: S-;
-	# 	< S-,
-	# 	> S-.
-	# 	r#"""# S-'
-	# 	| S-\
-	# 	_ S--
-	# 	® AG-r
-	# 	’ (no-erase `)
-	# 	é (single-output ' e)
-	#     )
-	# )
-       };
-     };
-   };
-    
-  
+            	(deflayer default
+          	    grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          	    tab  j    o    u    @mgc @qu  f    d    l    b    g    [    ]    \
+          	    bspc e    a    i    n    x    y    h    t    s    c    '    ret
+          	    lsft /    .    ,    z    ;    k    p    m    v    w    rsft
+          	    lctl lmet lalt           spc            r    rctrl 
+            	)
+        '';
+
+        # # # # (defzippy-experimental
+        # # # #     ${builtins.toFile "zippy" ''
+        # # # # 	th	the
+        # # # # 	 a	a
+        # # # # 	 an	an
+        # # # #
+        # # # 	an	and
+        # # # 	as	as
+        # # # 	or	or
+        # # # 	bu	but
+        # # # 	 i	if
+        # # # 	so	so
+        # # # 	tn	then
+        # # # 	bc	because
+        # # #
+        # # 	to	to
+        # # 	of	of
+        # # 	in	in
+        # # 	 r	for
+        # # 	 w	with
+        # # 	on	on
+        # # 	at	at
+        # # 	rm	from
+        # # 	by	by
+        # # 	ab	about
+        # # 	up	up
+        # # 	io	into
+        # # 	ov	over
+        # # 	ar	after
+        # # 	wo	without
+        # # 	 i	I
+        # # 	me	me
+        # # 	 m	my
+        # # 	ou	you
+        # # 	ur	your
+        # # 	he	he
+        # # 	hi	him
+        # # 	his	his
+        # # 	sh	she
+        # # 	hr	her
+        # # 	it	it
+        # # 	ts	its
+        # # 	we	we
+        # # 	us	us
+        # # 	our	our
+        # # 	ty	they
+        # # 	tr	their
+        # # 	hm	them
+        # #     }
+        # #
+        #     smart-space full
+        #     smart-space-punctuation (? ! . , ; :)
+        #     output-character-mappings (
+        # 	;; This should work for US international.
+        # 	! S-1
+        # 	? S-/
+        # 	% S-5
+        # 	"(" S-9
+        # 	")" S-0
+        # 	: S-;
+        # 	< S-,
+        # 	> S-.
+        # 	r#"""# S-'
+        # 	| S-\
+        # 	_ S--
+        # 	® AG-r
+        # 	’ (no-erase `)
+        # 	é (single-output ' e)
+        #     )
+        # )
+      };
+    };
+  };
+
   services.flatpak.enable = true;
-	#
+  #
   # Printing stuff [#] <--- idk like a document or some shit
   services.printing = {
     enable = true;
-    listenAddresses = [ "*:631" ];
-    allowFrom = [ "all" ];
+    listenAddresses = ["*:631"];
+    allowFrom = ["all"];
     browsing = true;
     defaultShared = true;
     openFirewall = true;
     drivers = with pkgs; [
-	gutenprint
-	gutenprint-bin
-	cups-filters
-	cups-browsed
-	epson-escpr2
-	epson-escpr
+      gutenprint
+      gutenprint-bin
+      cups-filters
+      cups-browsed
+      epson-escpr2
+      epson-escpr
     ];
   };
 
@@ -279,7 +276,6 @@ in
     pulse.enable = true;
     jack.enable = true;
   };
-  musnix.enable = true;
 
   # Docker
   virtualisation.docker = {
@@ -287,22 +283,33 @@ in
     storageDriver = "btrfs";
   };
 
+  services.earlyoom = {
+    enable = true;
+    freeSwapThreshold = 2;
+    freeMemThreshold = 2;
+  };
+
+  zramSwap.enable = true;
+  systemd.oomd.enableUserSlices = true; # take action on user-space process hierarchies
+
+
   # Enable opengl
   #nixpkgs.config.packageOverrides = pkgs: {
   #  intel-vaapi-driver = pkgs.intel-vaapi-driver.override { enableHybridCodec = true; };
   #};
 
-hardware.enableRedistributableFirmware = true;
-  hardware.graphics = { # hardware.graphics since NixOS 24.11
+  hardware.enableRedistributableFirmware = true;
+  hardware.graphics = {
+    # hardware.graphics since NixOS 24.11
     enable = true;
     extraPackages = with pkgs; [
       intel-media-driver # LIBVA_DRIVER_NAME=iHD
       vpl-gpu-rt
       intel-compute-runtime
-  #    intel-vaapi-driver # LIBVA_DRIVER_NAME=i965 (older but works better for Firefox/Chromium)
+      #    intel-vaapi-driver # LIBVA_DRIVER_NAME=i965 (older but works better for Firefox/Chromium)
     ];
   };
-  environment.sessionVariables = { LIBVA_DRIVER_NAME = "iHD"; }; # Force intel-media-driver
+  environment.sessionVariables = {LIBVA_DRIVER_NAME = "iHD";}; # Force intel-media-driver
 
   # Install steam
   programs.steam.enable = true;
@@ -310,7 +317,7 @@ hardware.enableRedistributableFirmware = true;
   # Enable at-spi2-core
   services.gnome.at-spi2-core.enable = true;
   programs.dconf.enable = true;
-  
+
   #steam fix?
   programs.steam.gamescopeSession.enable = true;
   programs.gamescope = {
@@ -355,7 +362,7 @@ hardware.enableRedistributableFirmware = true;
       "quiet"
       "udev.log_level=3"
       "mem_sleep_default=deep" # sleep to ram instead of s2idle
-"i915.enable_guc=3"
+      "i915.enable_guc=3"
     ];
     kernelPackages = pkgs.linuxPackages_latest;
     #plymouth.enable = true;
@@ -364,7 +371,7 @@ hardware.enableRedistributableFirmware = true;
   services.bootvine.enable = true;
 
   services.dbus.implementation = "broker";
-    
+
   # disable wait online for networkmanager, this saves 4 seconds on boot
   # this should be rectified to instead changing any targets which depend
   # on online for boot.
@@ -392,8 +399,8 @@ hardware.enableRedistributableFirmware = true;
 
   systemd.services."awake-after-suspend-for-a-time" = {
     description = "Sets up the suspend so that it'll wake for hibernation only if not on AC power";
-    wantedBy = [ "suspend.target" ];
-    before = [ "systemd-suspend.service" ];
+    wantedBy = ["suspend.target"];
+    before = ["systemd-suspend.service"];
     environment = hibernateEnvironment;
     script = ''
       if [ $(cat /sys/class/power_supply/AC/online) -eq 0 ]; then
@@ -410,8 +417,8 @@ hardware.enableRedistributableFirmware = true;
 
   systemd.services."hibernate-after-recovery" = {
     description = "Hibernates after a suspend recovery due to timeout";
-    wantedBy = [ "suspend.target" ];
-    after = [ "systemd-suspend.service" ];
+    wantedBy = ["suspend.target"];
+    after = ["systemd-suspend.service"];
     environment = hibernateEnvironment;
     script = ''
       curtime=$(date +%s)
@@ -431,13 +438,13 @@ hardware.enableRedistributableFirmware = true;
     enable = true;
     bindings = [
       {
-        keys = [ 224 ];
-        events = [ "key" ];
+        keys = [224];
+        events = ["key"];
         command = "/run/current-system/sw/bin/light -A 10";
       }
       {
-        keys = [ 225 ];
-        events = [ "key" ];
+        keys = [225];
+        events = ["key"];
         command = "/run/current-system/sw/bin/light -U 10";
       }
     ];
@@ -461,7 +468,7 @@ hardware.enableRedistributableFirmware = true;
         "audio"
         "input"
         "dialout"
-	"docker"
+        "docker"
       ];
       shell = pkgs.fish;
     };
@@ -469,9 +476,23 @@ hardware.enableRedistributableFirmware = true;
 
   programs.fish.enable = true;
 
-  programs.hyprland.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
 
-  security.polkit.enable = true;
+
+systemd.user.services."wayland-wm@hyprland.desktop" = {
+  serviceConfig = {
+    LimitRTPRIO = 99;
+    LimitRTTIME = "infinity";
+    CPUSchedulingPolicy = "rr"; # or "fifo"
+    CPUSchedulingPriority = 1;
+  };
+};
+
+
+
   security.pam.services.hyprlock = {};
 
   services.pcscd.enable = true;
@@ -481,6 +502,15 @@ hardware.enableRedistributableFirmware = true;
   };
 
   security.pam.services.hyprlock = {};
+
+  security.pam.loginLimits = [
+    {
+      domain = "lily";
+      item = "rtprio";
+      type = "-";
+      value = 99;
+    }
+  ];
 
   # Automatic login :DDDDD
   #services.getty.autologinUser = "lily";
@@ -523,15 +553,15 @@ hardware.enableRedistributableFirmware = true;
 
   services.borgbackup.jobs.home-lily = {
     paths = ["/home/lily"];
-    exclude = [ "'**/.cache'" ];
+    exclude = ["'**/.cache'"];
     doInit = false;
     repo = "zh6403@zh6403.rsync.net:repo";
     encryption = {
-	mode = "repokey-blake2";
-	passCommand = "cat /etc/secrets/rsyncencryption";
+      mode = "repokey-blake2";
+      passCommand = "cat /etc/secrets/rsyncencryption";
     };
     environment = {
-	BORG_RSH = "ssh -i /etc/secrets/rsynckey";
+      BORG_RSH = "ssh -i /etc/secrets/rsynckey";
     };
     compression = "auto,lzma";
     startAt = "daily";
